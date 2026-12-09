@@ -27,19 +27,71 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+abstract class Item {
+  - title : String
+  - catalogueNumber : String
+  + getTitle() : String
+  + getCatalogueNumber() : String
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+' Items that can be borrowed implement this interface.
+interface Borrowable {
+  + getLoanPeriod() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+' Books and DVDs differ only in their loan period.
+class Book {
+  - loanPeriod : int = 21
+  + getLoanPeriod() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  - loanPeriod : int = 7
+  + getLoanPeriod() : int
+}
 
-' TODO: add the arrows between all of your types.
+' Reference items cannot be borrowed.
+class ReferenceItem
+
+' Members and librarians share common person information.
+abstract class Person {
+  # name : String
+  # memberNumber : String
+  + login(memberNumber : String) : boolean
+}
+
+class Member {
+  + placeHold(item : Item) : Hold
+  + borrowItem(item : Borrowable) : void
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+' Represents a member's request for an item currently on loan.
+class Hold {
+  - datePlaced : Date
+  - status : String
+  + cancel() : void
+}
+
+' Inheritance
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+
+Person <|-- Member
+Person <|-- Librarian
+
+' Interface implementation
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+' Associations
+Member "1" -- "0..*" Hold : places
+Hold "0..*" -- "1" Item : is for
+Librarian "1" -- "0..*" Item : adds
 
 @enduml
